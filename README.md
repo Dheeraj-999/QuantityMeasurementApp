@@ -1,21 +1,19 @@
 
-## UC12: Subtraction and Division
+## UC13 – Centralized Arithmetic Logic (DRY Refactoring)
 
 **What I did:**
-- Implemented subtraction between two generic quantities.
-- Added subtraction with a specified target unit.
-- Implemented division to return a dimensionless ratio.
-- Added validation for null quantities and different measurement categories.
-- Handled division by zero using ArithmeticException.
-- Supported length, weight, and volume measurements.
-- Added demonstration methods in QuantityMeasurementApp.
-- Added 19 new test cases.
+- Introduced a private `ArithmeticOperation` enum for ADD, SUBTRACT, and DIVIDE.
+- Created `validateArithmeticOperands()` to centralize input validation.
+- Created `performBaseArithmetic()` to handle common arithmetic logic.
+- Refactored addition, subtraction, and division to reuse these helpers.
+- Preserved the existing public methods and UC12 behavior.
+- Added tests for arithmetic operations, validation, null inputs, and immutability.
 
 **What I learned:**
-- How subtraction works with different measurement units.
-- How division produces a dimensionless result.
-- How to reuse generic methods across measurement categories.
-- How to handle invalid arithmetic operations.
+- DRY (Don't Repeat Yourself) principle.
+- Enum-based operation handling.
+- Code reusability and centralized validation.
+- Refactoring without changing existing behavior.
 
-**Testing:**
-- All 207 tests passed successfully.
+**Issues Faced:**
+- Ensuring all previous UC12 tests continued to pass after refactoring.
