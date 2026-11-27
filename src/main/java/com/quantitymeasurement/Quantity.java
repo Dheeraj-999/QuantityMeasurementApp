@@ -30,8 +30,6 @@ public class Quantity<U extends IMeasurable> {
         double baseValue = unit.convertToBaseUnit(value);
         double convertedValue = targetUnit.convertFromBaseUnit(baseValue);
 
-        // Round result to two decimal places
-
         return new Quantity<>(convertedValue, targetUnit);
     }
 
@@ -50,18 +48,103 @@ public class Quantity<U extends IMeasurable> {
             throw new IllegalArgumentException("Target unit cannot be null");
         }
 
+        if (unit.getClass() != other.unit.getClass()) {
+            throw new IllegalArgumentException(
+                    "Cannot add different measurement categories");
+        }
+
         double firstBase = unit.convertToBaseUnit(value);
         double secondBase = other.unit.convertToBaseUnit(other.value);
 
         double sum = firstBase + secondBase;
 
         if (!Double.isFinite(sum)) {
-            throw new IllegalArgumentException("Addition result is outside the supported range");
+            throw new IllegalArgumentException(
+                    "Addition result is outside the supported range");
         }
 
         double result = targetUnit.convertFromBaseUnit(sum);
 
         return new Quantity<>(result, targetUnit);
+    }
+
+    /**
+     * Subtracts another quantity from this quantity.
+     * Result is returned in this quantity's unit.
+     */
+    public Quantity<U> subtract(Quantity<U> other) {
+        return subtract(other, this.unit);
+    }
+
+    /**
+     * Subtracts another quantity and returns the result
+     * in the specified target unit.
+     */
+    public Quantity<U> subtract(Quantity<U> other, U targetUnit) {
+        if (other == null) {
+            throw new IllegalArgumentException("Other quantity cannot be null");
+        }
+
+        if (targetUnit == null) {
+            throw new IllegalArgumentException("Target unit cannot be null");
+        }
+
+        if (unit.getClass() != other.unit.getClass()
+                || unit.getClass() != targetUnit.getClass()) {
+            throw new IllegalArgumentException(
+                    "Cannot subtract different measurement categories");
+        }
+
+        double firstBase = unit.convertToBaseUnit(value);
+        double secondBase = other.unit.convertToBaseUnit(other.value);
+
+        double difference = firstBase - secondBase;
+
+        if (!Double.isFinite(difference)) {
+            throw new IllegalArgumentException(
+                    "Subtraction result is outside the supported range");
+        }
+
+        double result = targetUnit.convertFromBaseUnit(difference);
+
+        if (!Double.isFinite(result)) {
+            throw new IllegalArgumentException(
+                    "Subtraction result is outside the supported range");
+        }
+
+        result = Math.round(result * 100.0) / 100.0;
+
+        return new Quantity<>(result, targetUnit);
+    }
+
+    /**
+     * Divides this quantity by another quantity.
+     * Returns a dimensionless ratio.
+     */
+    public double divide(Quantity<U> other) {
+        if (other == null) {
+            throw new IllegalArgumentException("Other quantity cannot be null");
+        }
+
+        if (unit.getClass() != other.unit.getClass()) {
+            throw new IllegalArgumentException(
+                    "Cannot divide different measurement categories");
+        }
+
+        double firstBase = unit.convertToBaseUnit(value);
+        double secondBase = other.unit.convertToBaseUnit(other.value);
+
+        if (secondBase == 0.0) {
+            throw new ArithmeticException("Cannot divide by zero");
+        }
+
+        double result = firstBase / secondBase;
+
+        if (!Double.isFinite(result)) {
+            throw new ArithmeticException("Division result is outside the supported range");
+        }
+
+        return result;
     }
 
     public double getValue() {
@@ -79,7 +162,6 @@ public class Quantity<U extends IMeasurable> {
 
         Quantity<?> other = (Quantity<?>) obj;
 
-        // Prevent comparison between different measurement categories
         if (unit.getClass() != other.unit.getClass()) {
             return false;
         }

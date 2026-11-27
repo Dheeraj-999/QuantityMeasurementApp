@@ -18,13 +18,8 @@ public class QuantityMeasurementApp {
 
         @Override
         public boolean equals(Object obj) {
-            if (this == obj) {
-                return true;
-            }
-
-            if (obj == null || getClass() != obj.getClass()) {
-                return false;
-            }
+            if (this == obj) return true;
+            if (obj == null || getClass() != obj.getClass()) return false;
 
             Feet other = (Feet) obj;
             return quantity.equals(other.quantity);
@@ -51,13 +46,8 @@ public class QuantityMeasurementApp {
 
         @Override
         public boolean equals(Object obj) {
-            if (this == obj) {
-                return true;
-            }
-
-            if (obj == null || getClass() != obj.getClass()) {
-                return false;
-            }
+            if (this == obj) return true;
+            if (obj == null || getClass() != obj.getClass()) return false;
 
             Inches other = (Inches) obj;
             return quantity.equals(other.quantity);
@@ -71,7 +61,6 @@ public class QuantityMeasurementApp {
 
     // UC1: Compare two feet measurements
     public static boolean areFeetEqual(double value1, double value2) {
-
         QuantityMeasurementApp app = new QuantityMeasurementApp();
 
         Feet feet1 = app.new Feet(value1);
@@ -82,7 +71,6 @@ public class QuantityMeasurementApp {
 
     // UC2: Compare two inches measurements
     public static boolean areInchesEqual(double value1, double value2) {
-
         QuantityMeasurementApp app = new QuantityMeasurementApp();
 
         Inches inches1 = app.new Inches(value1);
@@ -91,7 +79,7 @@ public class QuantityMeasurementApp {
         return inches1.equals(inches2);
     }
 
-    // UC3: Compare two quantities with different units
+    // UC3: Compare quantities with different units
     public static boolean areQuantitiesEqual(
             double value1, LengthUnit unit1,
             double value2, LengthUnit unit2) {
@@ -102,18 +90,16 @@ public class QuantityMeasurementApp {
         return quantity1.equals(quantity2);
     }
 
-    // UC5: Demonstrate conversion using raw values
+    // UC5: Conversion using raw values
     public static void demonstrateLengthConversion(
             double value, LengthUnit source, LengthUnit target) {
 
         double result = QuantityLength.convert(value, source, target);
 
-        System.out.println(
-                value + " " + source + " = " + result + " " + target
-        );
+        System.out.println(value + " " + source + " = " + result + " " + target);
     }
 
-    // UC5: Demonstrate conversion using an existing object
+    // UC5: Conversion using an existing object
     public static void demonstrateLengthConversion(
             QuantityLength quantity, LengthUnit target) {
 
@@ -127,8 +113,7 @@ public class QuantityMeasurementApp {
             QuantityLength quantity1, QuantityLength quantity2) {
 
         System.out.println(
-                "Are measurements equal? " + quantity1.equals(quantity2)
-        );
+                "Are measurements equal? " + quantity1.equals(quantity2));
     }
 
     // Demonstrate comparison using raw values and units
@@ -141,8 +126,6 @@ public class QuantityMeasurementApp {
 
         demonstrateLengthEquality(quantity1, quantity2);
     }
-
-    // Main method to demonstrate all implemented functionality
 
     // Main method demonstrating generic measurements
     public static void main(String[] args) {
@@ -157,11 +140,13 @@ public class QuantityMeasurementApp {
         System.out.println("=== LENGTH MEASUREMENTS ===");
 
         demonstrateEquality(length1, length2);
-
         demonstrateConversion(length1, LengthUnit.INCHES);
-
         demonstrateAddition(length1, length2);
 
+        // UC12: Length subtraction and division
+        demonstrateSubtraction(length1, length2);
+        demonstrateSubtraction(length1, length2, LengthUnit.INCHES);
+        demonstrateDivision(length1, length2);
 
         // Weight measurements
         Quantity<WeightUnit> weight1 =
@@ -176,16 +161,37 @@ public class QuantityMeasurementApp {
                 new Quantity<>(1000.0, WeightUnit.GRAM));
 
         demonstrateConversion(weight1, WeightUnit.GRAM);
-
         demonstrateAddition(weight1, weight2);
 
+        // UC12: Weight subtraction and division
+        demonstrateSubtraction(weight1, weight2);
+        demonstrateSubtraction(weight1, weight2, WeightUnit.GRAM);
+        demonstrateDivision(weight1, weight2);
+
+        // Volume measurements
+        Quantity<VolumeUnit> volume1 =
+                new Quantity<>(1.0, VolumeUnit.LITRE);
+
+        Quantity<VolumeUnit> volume2 =
+                new Quantity<>(500.0, VolumeUnit.MILLILITRE);
+
+        System.out.println("\n=== VOLUME MEASUREMENTS ===");
+
+        demonstrateEquality(volume1,
+                new Quantity<>(1000.0, VolumeUnit.MILLILITRE));
+
+        demonstrateConversion(volume1, VolumeUnit.MILLILITRE);
+        demonstrateAddition(volume1, volume2);
+
+        // UC12: Volume subtraction and division
+        demonstrateSubtraction(volume1, volume2);
+        demonstrateSubtraction(volume1, volume2, VolumeUnit.MILLILITRE);
+        demonstrateDivision(volume1, volume2);
 
         // Cross-category equality
         System.out.println("\n=== DIFFERENT CATEGORIES ===");
-
         demonstrateEquality(length1, weight1);
     }
-
 
     // Generic method to demonstrate measurement equality
     public static void demonstrateEquality(
@@ -197,8 +203,7 @@ public class QuantityMeasurementApp {
 
     // Generic method to demonstrate conversion
     public static <U extends IMeasurable> void demonstrateConversion(
-            Quantity<U> quantity,
-            U targetUnit) {
+            Quantity<U> quantity, U targetUnit) {
 
         Quantity<U> converted = quantity.convertTo(targetUnit);
 
@@ -208,9 +213,31 @@ public class QuantityMeasurementApp {
 
     // Generic method to demonstrate addition
     public static <U extends IMeasurable> void demonstrateAddition(
-            Quantity<U> first,
-            Quantity<U> second) {
+            Quantity<U> first, Quantity<U> second) {
 
         System.out.println("Addition result: " + first.add(second));
+    }
+
+    // UC12: Subtraction in the first quantity's unit
+    public static <U extends IMeasurable> void demonstrateSubtraction(
+            Quantity<U> first, Quantity<U> second) {
+
+        System.out.println("Subtraction result: " + first.subtract(second));
+    }
+
+    // UC12: Subtraction in a specified target unit
+    public static <U extends IMeasurable> void demonstrateSubtraction(
+            Quantity<U> first, Quantity<U> second, U targetUnit) {
+
+        System.out.println(
+                "Subtraction in " + targetUnit + ": "
+                        + first.subtract(second, targetUnit));
+    }
+
+    // UC12: Division returns a dimensionless ratio
+    public static <U extends IMeasurable> void demonstrateDivision(
+            Quantity<U> first, Quantity<U> second) {
+
+        System.out.println("Division result: " + first.divide(second));
     }
 }
