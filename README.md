@@ -1,10 +1,3 @@
-## UC14 – Temperature Measurement
-
-- Added Celsius, Fahrenheit, and Kelvin units with conversions through Celsius.
-- Added default arithmetic capability methods to `IMeasurable`, so existing units retain their arithmetic support.
-- Temperature measurements support equality and conversion, but reject addition, subtraction, and division of absolute values.
-- Added tests for conversion accuracy, equivalent values, cross-category equality, and unsupported operations.
-
 ## UC15 – N-Tier Architecture
 
 The application entry point now wires the controller, service, mapper, and repository. The controller accepts DTOs; the service delegates measurement operations to the existing quantity domain and records successful conversion and arithmetic results through a repository interface.
