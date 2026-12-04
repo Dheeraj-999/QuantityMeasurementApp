@@ -4,7 +4,8 @@ package com.quantitymeasurement;
 import com.quantitymeasurement.controller.QuantityMeasurementController;
 import com.quantitymeasurement.dto.QuantityDTO;
 import com.quantitymeasurement.mapping.QuantityMeasurementMapper;
-import com.quantitymeasurement.repository.InMemoryQuantityMeasurementRepository;
+import com.quantitymeasurement.repository.QuantityMeasurementRepository;
+import com.quantitymeasurement.repository.QuantityMeasurementRepositoryFactory;
 import com.quantitymeasurement.service.QuantityMeasurementServiceImpl;
 
 public class QuantityMeasurementApp {
@@ -134,12 +135,20 @@ public class QuantityMeasurementApp {
     }
 
     public static void main(String[] args) {
-        QuantityMeasurementController controller =
-                new QuantityMeasurementController(
-                        new QuantityMeasurementServiceImpl(
-                                new InMemoryQuantityMeasurementRepository()),
-                        new QuantityMeasurementMapper());
+        // Select persistence via environment; memory remains the default.
+        try (QuantityMeasurementRepository repository =
+                     QuantityMeasurementRepositoryFactory
+                             .createFromEnvironment()) {
+            QuantityMeasurementController controller =
+                    new QuantityMeasurementController(
+                            new QuantityMeasurementServiceImpl(repository),
+                            new QuantityMeasurementMapper());
+            runDemo(controller);
+        }
+    }
 
+    private static void runDemo(
+            QuantityMeasurementController controller) {
         QuantityDTO length = new QuantityDTO(1.0, "FEET");
         QuantityDTO lengthEquivalent = new QuantityDTO(12.0, "INCHES");
         demonstrateCategory(controller, "LENGTH", length, lengthEquivalent,
