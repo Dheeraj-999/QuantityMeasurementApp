@@ -14,4 +14,31 @@ public interface IMeasurable {
 
     // Returns the readable unit name
     String getUnitName();
+
+    default SupportsArithmetic supportsArithmetic() {
+        return () -> true;
+    }
+
+    default boolean supportsAddition() {
+        return supportsArithmetic().isSupported();
+    }
+
+    default boolean supportsSubtraction() {
+        return supportsArithmetic().isSupported();
+    }
+
+    default boolean supportsDivision() {
+        return supportsArithmetic().isSupported();
+    }
+
+    default void validateOperationSupport(String operation) {
+    }
+
+    default boolean hasEquivalentBaseValue(double first, double second) {
+        return Double.compare(first, second) == 0;
+    }
+
+    default int hashCodeForBaseValue(double baseValue) {
+        return Double.hashCode(baseValue);
+    }
 }

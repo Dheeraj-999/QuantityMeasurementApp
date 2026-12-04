@@ -188,6 +188,21 @@ public class QuantityMeasurementApp {
         demonstrateSubtraction(volume1, volume2, VolumeUnit.MILLILITRE);
         demonstrateDivision(volume1, volume2);
 
+        // UC14: Temperature equality and conversion; arithmetic is unsupported.
+        Quantity<TemperatureUnit> temperature =
+                new Quantity<>(100.0, TemperatureUnit.CELSIUS);
+        Quantity<TemperatureUnit> equivalentTemperature =
+                new Quantity<>(212.0, TemperatureUnit.FAHRENHEIT);
+
+        System.out.println("\n=== TEMPERATURE MEASUREMENTS ===");
+        demonstrateEquality(temperature, equivalentTemperature);
+        demonstrateConversion(temperature, TemperatureUnit.FAHRENHEIT);
+        try {
+            temperature.add(new Quantity<>(50.0, TemperatureUnit.CELSIUS));
+        } catch (UnsupportedOperationException exception) {
+            System.out.println(exception.getMessage());
+        }
+
         // Cross-category equality
         System.out.println("\n=== DIFFERENT CATEGORIES ===");
         demonstrateEquality(length1, weight1);
