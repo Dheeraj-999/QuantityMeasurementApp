@@ -2,11 +2,15 @@ package com.quantitymeasurement.repository;
 
 import com.quantitymeasurement.entity.QuantityMeasurementEntity;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentSkipListMap;
 import java.util.concurrent.atomic.AtomicLong;
 
+/**
+ * Thread-safe, process-local repository for tests and non-persistent runs.
+ */
 public class InMemoryQuantityMeasurementRepository
         implements QuantityMeasurementRepository {
 
@@ -29,7 +33,8 @@ public class InMemoryQuantityMeasurementRepository
                 id,
                 measurement.operation(),
                 measurement.value(),
-                measurement.unitName());
+                measurement.unitName(),
+                Instant.now());
         measurements.put(id, saved);
         return saved;
     }
