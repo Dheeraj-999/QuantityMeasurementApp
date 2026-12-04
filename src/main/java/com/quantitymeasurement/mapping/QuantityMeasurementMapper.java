@@ -8,11 +8,13 @@ import com.quantitymeasurement.VolumeUnit;
 import com.quantitymeasurement.WeightUnit;
 import com.quantitymeasurement.dto.QuantityDTO;
 import com.quantitymeasurement.model.QuantityModel;
+import org.springframework.stereotype.Component;
 
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
+@Component
 public class QuantityMeasurementMapper {
 
     private final Map<String, IMeasurable> units = createUnitMap();

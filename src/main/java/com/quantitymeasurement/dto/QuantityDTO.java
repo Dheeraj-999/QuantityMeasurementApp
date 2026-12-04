@@ -1,6 +1,8 @@
 package com.quantitymeasurement.dto;
 
-public record QuantityDTO(double value, String unitName) {
+import jakarta.validation.constraints.NotBlank;
+
+public record QuantityDTO(double value, @NotBlank String unitName) {
 
     public QuantityDTO {
         if (!Double.isFinite(value)) {

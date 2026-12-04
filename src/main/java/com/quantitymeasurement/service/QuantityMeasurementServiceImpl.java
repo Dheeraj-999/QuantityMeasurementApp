@@ -5,9 +5,13 @@ import com.quantitymeasurement.Quantity;
 import com.quantitymeasurement.entity.QuantityMeasurementEntity;
 import com.quantitymeasurement.model.QuantityModel;
 import com.quantitymeasurement.repository.QuantityMeasurementRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+@Service
+@Transactional
 public class QuantityMeasurementServiceImpl implements QuantityMeasurementService {
 
     private final QuantityMeasurementRepository repository;
@@ -21,6 +25,7 @@ public class QuantityMeasurementServiceImpl implements QuantityMeasurementServic
     }
 
     @Override
+    @Transactional(readOnly = true)
     public <U extends IMeasurable> boolean compare(
             QuantityModel<U> first, QuantityModel<U> second) {
         requireOperands(first, second);
@@ -83,6 +88,7 @@ public class QuantityMeasurementServiceImpl implements QuantityMeasurementServic
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<QuantityMeasurementEntity> getMeasurementHistory() {
         return repository.findAll();
     }

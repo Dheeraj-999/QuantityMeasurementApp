@@ -1,13 +1,13 @@
 
 package com.quantitymeasurement;
 
-import com.quantitymeasurement.controller.QuantityMeasurementController;
-import com.quantitymeasurement.dto.QuantityDTO;
-import com.quantitymeasurement.mapping.QuantityMeasurementMapper;
-import com.quantitymeasurement.repository.QuantityMeasurementRepository;
-import com.quantitymeasurement.repository.QuantityMeasurementRepositoryFactory;
-import com.quantitymeasurement.service.QuantityMeasurementServiceImpl;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
 
+/**
+ * Spring Boot entry point; legacy static measurement helpers remain available.
+ */
+@SpringBootApplication
 public class QuantityMeasurementApp {
 
     // UC1 compatibility wrapper for Feet measurements
@@ -135,76 +135,7 @@ public class QuantityMeasurementApp {
     }
 
     public static void main(String[] args) {
-        // Select persistence via environment; memory remains the default.
-        try (QuantityMeasurementRepository repository =
-                     QuantityMeasurementRepositoryFactory
-                             .createFromEnvironment()) {
-            QuantityMeasurementController controller =
-                    new QuantityMeasurementController(
-                            new QuantityMeasurementServiceImpl(repository),
-                            new QuantityMeasurementMapper());
-            runDemo(controller);
-        }
-    }
-
-    private static void runDemo(
-            QuantityMeasurementController controller) {
-        QuantityDTO length = new QuantityDTO(1.0, "FEET");
-        QuantityDTO lengthEquivalent = new QuantityDTO(12.0, "INCHES");
-        demonstrateCategory(controller, "LENGTH", length, lengthEquivalent,
-                lengthEquivalent, "INCHES");
-
-        QuantityDTO weight = new QuantityDTO(1.0, "KILOGRAM");
-        QuantityDTO weightEquivalent = new QuantityDTO(1000.0, "GRAM");
-        demonstrateCategory(controller, "WEIGHT", weight, weightEquivalent,
-                new QuantityDTO(500.0, "GRAM"), "GRAM");
-
-        QuantityDTO volume = new QuantityDTO(1.0, "LITRE");
-        QuantityDTO volumeEquivalent = new QuantityDTO(1000.0, "MILLILITRE");
-        demonstrateCategory(controller, "VOLUME", volume, volumeEquivalent,
-                new QuantityDTO(500.0, "MILLILITRE"), "MILLILITRE");
-
-        QuantityDTO temperature = new QuantityDTO(100.0, "CELSIUS");
-        QuantityDTO equivalentTemperature =
-                new QuantityDTO(212.0, "FAHRENHEIT");
-        System.out.println("\n=== TEMPERATURE MEASUREMENTS ===");
-        System.out.println("Are measurements equal? "
-                + controller.compare(temperature, equivalentTemperature));
-        System.out.println("Converted: "
-                + format(controller.convert(temperature, "FAHRENHEIT")));
-        try {
-            controller.add(temperature, new QuantityDTO(50.0, "CELSIUS"));
-        } catch (UnsupportedOperationException exception) {
-            System.out.println(exception.getMessage());
-        }
-
-        System.out.println("\n=== DIFFERENT CATEGORIES ===");
-        System.out.println("Are measurements equal? "
-                + controller.compare(length, weight));
-    }
-
-    private static void demonstrateCategory(
-            QuantityMeasurementController controller,
-            String category,
-            QuantityDTO first,
-            QuantityDTO equivalent,
-            QuantityDTO second,
-            String targetUnit) {
-        System.out.println("\n=== " + category + " MEASUREMENTS ===");
-        System.out.println("Are measurements equal? "
-                + controller.compare(first, equivalent));
-        System.out.println("Converted: "
-                + format(controller.convert(first, targetUnit)));
-        System.out.println("Addition result: "
-                + format(controller.add(first, second)));
-        System.out.println("Subtraction result: "
-                + format(controller.subtract(first, second)));
-        System.out.println("Division result: "
-                + controller.divide(first, second));
-    }
-
-    private static String format(QuantityDTO measurement) {
-        return measurement.value() + " " + measurement.unitName();
+        SpringApplication.run(QuantityMeasurementApp.class, args);
     }
 
     // Generic method to demonstrate measurement equality
