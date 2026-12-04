@@ -67,9 +67,12 @@ public class Quantity<U extends IMeasurable> {
         return new Quantity<>(convertedValue, targetUnit);
     }
 
-    // UC13: Centralized validation helper
+    // Centralized arithmetic validation, including unit-specific capabilities.
     private void validateArithmeticOperands(
-            Quantity<U> other, U targetUnit, boolean targetUnitRequired) {
+            Quantity<U> other,
+            U targetUnit,
+            boolean targetUnitRequired,
+            ArithmeticOperation operation) {
 
         if (other == null) {
             throw new IllegalArgumentException("Other quantity cannot be null");
@@ -93,6 +96,12 @@ public class Quantity<U extends IMeasurable> {
                 throw new IllegalArgumentException(
                         "Target unit belongs to a different measurement category");
             }
+        }
+
+        unit.validateOperationSupport(operation.name());
+        other.unit.validateOperationSupport(operation.name());
+        if (targetUnitRequired) {
+            targetUnit.validateOperationSupport(operation.name());
         }
     }
 
@@ -121,7 +130,8 @@ public class Quantity<U extends IMeasurable> {
     // UC13: Addition in the specified target unit
     public Quantity<U> add(Quantity<U> other, U targetUnit) {
 
-        validateArithmeticOperands(other, targetUnit, true);
+        validateArithmeticOperands(
+                other, targetUnit, true, ArithmeticOperation.ADD);
 
         double baseResult =
                 performBaseArithmetic(other, ArithmeticOperation.ADD);
@@ -144,7 +154,8 @@ public class Quantity<U extends IMeasurable> {
     // UC13: Subtraction in the specified target unit
     public Quantity<U> subtract(Quantity<U> other, U targetUnit) {
 
-        validateArithmeticOperands(other, targetUnit, true);
+        validateArithmeticOperands(
+                other, targetUnit, true, ArithmeticOperation.SUBTRACT);
 
         double baseResult =
                 performBaseArithmetic(other, ArithmeticOperation.SUBTRACT);
@@ -164,7 +175,8 @@ public class Quantity<U extends IMeasurable> {
     // UC13: Division returns a dimensionless ratio
     public double divide(Quantity<U> other) {
 
-        validateArithmeticOperands(other, null, false);
+        validateArithmeticOperands(
+                other, null, false, ArithmeticOperation.DIVIDE);
 
         return performBaseArithmetic(other, ArithmeticOperation.DIVIDE);
     }
@@ -191,12 +203,12 @@ public class Quantity<U extends IMeasurable> {
         double thisBase = unit.convertToBaseUnit(value);
         double otherBase = other.unit.convertToBaseUnit(other.value);
 
-        return Double.compare(thisBase, otherBase) == 0;
+        return unit.hasEquivalentBaseValue(thisBase, otherBase);
     }
 
     @Override
     public int hashCode() {
-        return Double.hashCode(unit.convertToBaseUnit(value));
+        return unit.hashCodeForBaseValue(unit.convertToBaseUnit(value));
     }
 
     @Override
