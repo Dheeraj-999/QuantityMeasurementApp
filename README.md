@@ -26,3 +26,11 @@
 - Added tests for conversion accuracy, equivalent values, cross-category equality, and unsupported operations.
 
 **Completed:** UC1 – UC14
+
+## Build and test
+
+This project requires JDK 25 and Maven. Compile and run the test suite with:
+
+```shell
+mvn clean test
+```
