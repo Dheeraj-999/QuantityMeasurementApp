@@ -1,6 +1,12 @@
 
 package com.quantitymeasurement;
 
+import com.quantitymeasurement.controller.QuantityMeasurementController;
+import com.quantitymeasurement.dto.QuantityDTO;
+import com.quantitymeasurement.mapping.QuantityMeasurementMapper;
+import com.quantitymeasurement.repository.InMemoryQuantityMeasurementRepository;
+import com.quantitymeasurement.service.QuantityMeasurementServiceImpl;
+
 public class QuantityMeasurementApp {
 
     // UC1 compatibility wrapper for Feet measurements
@@ -127,85 +133,69 @@ public class QuantityMeasurementApp {
         demonstrateLengthEquality(quantity1, quantity2);
     }
 
-    // Main method demonstrating generic measurements
     public static void main(String[] args) {
+        QuantityMeasurementController controller =
+                new QuantityMeasurementController(
+                        new QuantityMeasurementServiceImpl(
+                                new InMemoryQuantityMeasurementRepository()),
+                        new QuantityMeasurementMapper());
 
-        // Length measurements
-        Quantity<LengthUnit> length1 =
-                new Quantity<>(1.0, LengthUnit.FEET);
+        QuantityDTO length = new QuantityDTO(1.0, "FEET");
+        QuantityDTO lengthEquivalent = new QuantityDTO(12.0, "INCHES");
+        demonstrateCategory(controller, "LENGTH", length, lengthEquivalent,
+                lengthEquivalent, "INCHES");
 
-        Quantity<LengthUnit> length2 =
-                new Quantity<>(12.0, LengthUnit.INCHES);
+        QuantityDTO weight = new QuantityDTO(1.0, "KILOGRAM");
+        QuantityDTO weightEquivalent = new QuantityDTO(1000.0, "GRAM");
+        demonstrateCategory(controller, "WEIGHT", weight, weightEquivalent,
+                new QuantityDTO(500.0, "GRAM"), "GRAM");
 
-        System.out.println("=== LENGTH MEASUREMENTS ===");
+        QuantityDTO volume = new QuantityDTO(1.0, "LITRE");
+        QuantityDTO volumeEquivalent = new QuantityDTO(1000.0, "MILLILITRE");
+        demonstrateCategory(controller, "VOLUME", volume, volumeEquivalent,
+                new QuantityDTO(500.0, "MILLILITRE"), "MILLILITRE");
 
-        demonstrateEquality(length1, length2);
-        demonstrateConversion(length1, LengthUnit.INCHES);
-        demonstrateAddition(length1, length2);
-
-        // UC12: Length subtraction and division
-        demonstrateSubtraction(length1, length2);
-        demonstrateSubtraction(length1, length2, LengthUnit.INCHES);
-        demonstrateDivision(length1, length2);
-
-        // Weight measurements
-        Quantity<WeightUnit> weight1 =
-                new Quantity<>(1.0, WeightUnit.KILOGRAM);
-
-        Quantity<WeightUnit> weight2 =
-                new Quantity<>(500.0, WeightUnit.GRAM);
-
-        System.out.println("\n=== WEIGHT MEASUREMENTS ===");
-
-        demonstrateEquality(weight1,
-                new Quantity<>(1000.0, WeightUnit.GRAM));
-
-        demonstrateConversion(weight1, WeightUnit.GRAM);
-        demonstrateAddition(weight1, weight2);
-
-        // UC12: Weight subtraction and division
-        demonstrateSubtraction(weight1, weight2);
-        demonstrateSubtraction(weight1, weight2, WeightUnit.GRAM);
-        demonstrateDivision(weight1, weight2);
-
-        // Volume measurements
-        Quantity<VolumeUnit> volume1 =
-                new Quantity<>(1.0, VolumeUnit.LITRE);
-
-        Quantity<VolumeUnit> volume2 =
-                new Quantity<>(500.0, VolumeUnit.MILLILITRE);
-
-        System.out.println("\n=== VOLUME MEASUREMENTS ===");
-
-        demonstrateEquality(volume1,
-                new Quantity<>(1000.0, VolumeUnit.MILLILITRE));
-
-        demonstrateConversion(volume1, VolumeUnit.MILLILITRE);
-        demonstrateAddition(volume1, volume2);
-
-        // UC12: Volume subtraction and division
-        demonstrateSubtraction(volume1, volume2);
-        demonstrateSubtraction(volume1, volume2, VolumeUnit.MILLILITRE);
-        demonstrateDivision(volume1, volume2);
-
-        // UC14: Temperature equality and conversion; arithmetic is unsupported.
-        Quantity<TemperatureUnit> temperature =
-                new Quantity<>(100.0, TemperatureUnit.CELSIUS);
-        Quantity<TemperatureUnit> equivalentTemperature =
-                new Quantity<>(212.0, TemperatureUnit.FAHRENHEIT);
-
+        QuantityDTO temperature = new QuantityDTO(100.0, "CELSIUS");
+        QuantityDTO equivalentTemperature =
+                new QuantityDTO(212.0, "FAHRENHEIT");
         System.out.println("\n=== TEMPERATURE MEASUREMENTS ===");
-        demonstrateEquality(temperature, equivalentTemperature);
-        demonstrateConversion(temperature, TemperatureUnit.FAHRENHEIT);
+        System.out.println("Are measurements equal? "
+                + controller.compare(temperature, equivalentTemperature));
+        System.out.println("Converted: "
+                + format(controller.convert(temperature, "FAHRENHEIT")));
         try {
-            temperature.add(new Quantity<>(50.0, TemperatureUnit.CELSIUS));
+            controller.add(temperature, new QuantityDTO(50.0, "CELSIUS"));
         } catch (UnsupportedOperationException exception) {
             System.out.println(exception.getMessage());
         }
 
-        // Cross-category equality
         System.out.println("\n=== DIFFERENT CATEGORIES ===");
-        demonstrateEquality(length1, weight1);
+        System.out.println("Are measurements equal? "
+                + controller.compare(length, weight));
+    }
+
+    private static void demonstrateCategory(
+            QuantityMeasurementController controller,
+            String category,
+            QuantityDTO first,
+            QuantityDTO equivalent,
+            QuantityDTO second,
+            String targetUnit) {
+        System.out.println("\n=== " + category + " MEASUREMENTS ===");
+        System.out.println("Are measurements equal? "
+                + controller.compare(first, equivalent));
+        System.out.println("Converted: "
+                + format(controller.convert(first, targetUnit)));
+        System.out.println("Addition result: "
+                + format(controller.add(first, second)));
+        System.out.println("Subtraction result: "
+                + format(controller.subtract(first, second)));
+        System.out.println("Division result: "
+                + controller.divide(first, second));
+    }
+
+    private static String format(QuantityDTO measurement) {
+        return measurement.value() + " " + measurement.unitName();
     }
 
     // Generic method to demonstrate measurement equality
