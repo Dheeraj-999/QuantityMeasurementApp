@@ -1,9 +1,21 @@
 # Quantity Measurement Application
 
-A Java application for comparing, converting, and performing arithmetic
-operations on physical measurements. It supports length, weight, volume, and
-temperature units and has evolved from a set of standalone Java classes into a
-Spring Boot REST application backed by JPA.
+## Introduction
+
+Measurements are often expressed in different units, even when they describe
+the same quantity. Comparing 2 feet with 24 inches, adding weights recorded in
+grams and pounds, or converting a temperature between Celsius and Fahrenheit
+requires consistent conversion rules. Handling those rules separately in
+every application can lead to duplicated code and incorrect results.
+
+This project provides a reusable Java measurement engine for comparing and
+converting length, weight, volume, and temperature values, and for performing
+supported arithmetic on compatible quantities. It demonstrates how to model
+units and quantities with shared, testable domain logic, and exposes that
+logic through a Spring Boot REST API so other applications can submit
+measurements and receive consistent results. The project is also an
+incremental learning exercise in object-oriented design, generics, unit
+testing, layered architecture, and persistence.
 
 ## Contents
 
