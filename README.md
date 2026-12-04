@@ -1,179 +1,175 @@
 # Quantity Measurement Application
 
-## Project Overview
+A Java application for comparing, converting, and performing arithmetic
+operations on physical measurements. It supports length, weight, volume, and
+temperature units and has evolved from a set of standalone Java classes into a
+Spring Boot REST application backed by JPA.
 
-The **Quantity Measurement Application** is a Java-based project developed to compare and perform arithmetic operations on different physical measurements.
+## Contents
 
-The project started with basic length measurement and gradually expanded to support multiple measurement categories, unit conversions, equality checks, and arithmetic operations.
+- [Features](#features)
+- [Supported Measurements](#supported-measurements)
+- [Project Structure](#project-structure)
+- [Use Cases](#use-cases)
+- [REST API](#rest-api)
+- [Requirements](#requirements)
+- [Build and Test](#build-and-test)
+- [Run the Application](#run-the-application)
+- [Development Workflow](#development-workflow)
 
-It follows an incremental development approach using **Git Flow**, where each use case is implemented separately and integrated into the `develop` branch.
+## Features
 
-## Technologies Used
+- Compare measurements across compatible units.
+- Convert length, weight, volume, and temperature values.
+- Add and subtract compatible quantities.
+- Divide compatible quantities to produce dimensionless ratios.
+- Reject arithmetic on incompatible units or unsupported temperatures.
+- Store successful REST operations in a persistent operation history.
+- Expose REST endpoints as JSON or XML.
+- Provide OpenAPI documentation and Actuator health information.
 
-- **Java 21** – Core programming language
-- **Maven** – Project and dependency management
-- **JUnit 5** – Unit testing
-- **Git & GitHub** – Version control
-- **IntelliJ IDEA** – Development environment
+## Supported Measurements
 
-## Measurement Categories
-
-The application supports three measurement categories:
-
-| Category | Supported Units |
+| Category | Supported units |
 |---|---|
 | Length | Feet, Inches, Yards, Centimeters |
 | Weight | Kilograms, Grams, Pounds |
 | Volume | Litres, Millilitres, Gallons |
+| Temperature | Celsius, Fahrenheit, Kelvin |
 
-## Use Case Implementations
+## Project Structure
 
-### UC1 – Feet Measurement Equality
-- Created the basic quantity measurement functionality.
-- Compared two feet measurements.
-- Implemented equality checking.
-
-### UC2 – Inches Measurement
-- Added support for inches.
-- Implemented comparison between inch measurements.
-- Added feet and inches conversion support.
-
-### UC3 – Generic Length Measurement
-- Introduced a generic length measurement structure.
-- Created `QuantityLength` and `LengthUnit`.
-- Reduced repeated code for different length units.
-
-### UC4 – Additional Length Units
-- Added Yards and Centimeters.
-- Implemented conversion between supported length units.
-- Extended equality testing.
-
-### UC5 – Unit Conversion
-- Implemented static and instance conversion methods.
-- Allowed measurements to be converted into different units.
-- Improved conversion reusability.
-
-### UC6 – Addition of Quantities
-- Implemented addition of two measurements.
-- Supported addition using objects and raw values.
-- Converted measurements to a common base unit before addition.
-
-### UC7 – Addition with Target Unit
-- Added support for specifying the result unit.
-- Allowed the user to choose the unit in which the addition result is returned.
-
-### UC8 – Conversion Refactoring
-- Moved conversion responsibility into the `LengthUnit` enum.
-- Improved separation of responsibilities.
-- Simplified the quantity conversion logic.
-
-### UC9 – Weight Measurement
-- Introduced weight measurement support.
-- Added Kilograms, Grams, and Pounds.
-- Implemented weight comparison and conversion.
-
-### UC10 – Generic Quantity Class
-- Created the `IMeasurable` interface.
-- Made measurement units implement the common interface.
-- Introduced the generic `Quantity<U extends IMeasurable>` class.
-- Reused common functionality for length and weight measurements.
-- Reduced code duplication.
-
-### UC11 – Volume Measurement
-- Introduced volume measurement support.
-- Added Litres, Millilitres, and Gallons.
-- Implemented volume comparison and conversion.
-- Integrated volume into the generic quantity structure.
-
-### UC12 – Subtraction and Division
-- Implemented subtraction of two quantities.
-- Supported subtraction with implicit and explicit target units.
-- Implemented division between quantities.
-- Added division-by-zero handling.
-- Supported arithmetic operations across measurement categories.
-
-### UC13 – Centralized Arithmetic Logic (DRY Refactoring)
-- Introduced the `ArithmeticOperation` enum for addition, subtraction, and division.
-- Centralized operand validation.
-- Created a common helper method for arithmetic operations.
-- Refactored existing arithmetic methods to reuse common logic.
-- Preserved the existing public methods and behavior.
-- Added tests for validation, arithmetic operations, and immutability.
-
-## Key Concepts Learned
-
-- Object-Oriented Programming (OOP)
-- Classes, Objects, and Enums
-- Encapsulation and Abstraction
-- Interfaces and Generics
-- Unit Conversion
-- Method Overloading
-- Exception Handling
-- JUnit 5 Testing
-- Code Reusability
-- DRY Principle
-- Git Flow and Branch Management
-
-## Project Development Workflow
-
-The project follows Git Flow:
-
-- `main` – Contains the project README and `.gitignore`.
-- `develop` – Contains the integrated application code.
-- `feature/UCX-*` – Separate feature branches for individual use cases.
-
-Each use case follows these steps:
-
-1. Create a feature branch from `develop`.
-2. Implement the required functionality.
-3. Write and execute JUnit tests.
-4. Update the README.
-5. Commit and push the feature branch.
-6. Merge the feature branch into `develop`.
-7. Run the complete test suite.
-
-## How to Run the Project
-
-Clone the repository:
-
-```bash
-git clone https://github.com/Dheeraj-999/QuantityMeasurementApp.git
+```text
+src/
+|-- main/
+|   |-- java/com/quantitymeasurement/
+|   |   |-- controller/       REST controllers and API error handling
+|   |   |-- dto/              REST request and response objects
+|   |   |-- entity/           JPA operation-history entity
+|   |   |-- mapping/          Domain, DTO, and unit mapping
+|   |   |-- model/            Service-layer quantity model
+|   |   |-- repository/       Repository ports and JPA implementation
+|   |   |-- service/          Application and arithmetic operations
+|   |   |-- Quantity*.java    Measurement units and quantity domain classes
+|   |   `-- QuantityMeasurementApp.java
+|   `-- resources/
+|       |-- application.properties
+|       `-- schema.sql
+`-- test/
+    |-- java/com/quantitymeasurement/
+    `-- resources/application-test.properties
 ```
 
-Navigate to the project directory:
+## Use Cases
 
-```bash
-cd QuantityMeasurementApp
+| UC | Feature | Short description |
+|---|---|---|
+| UC1 | Feet equality | Compares two measurements expressed in feet. |
+| UC2 | Inches and feet comparison | Adds inch support and compares feet and inch values. |
+| UC3 | Generic length quantities | Introduces `QuantityLength` and `LengthUnit`. |
+| UC4 | Additional length units | Adds yards and centimeters with conversion support. |
+| UC5 | Unit conversion | Converts measurements by instances or raw values and units. |
+| UC6 | Quantity addition | Adds measurements after converting them to a common base unit. |
+| UC7 | Addition target unit | Returns addition results in a caller-selected unit. |
+| UC8 | Conversion refactoring | Moves conversion responsibility into unit implementations. |
+| UC9 | Weight measurement | Adds kilograms, grams, pounds, comparison, and conversion. |
+| UC10 | Generic quantity class | Adds `IMeasurable` and `Quantity<U>` for category-neutral quantities. |
+| UC11 | Volume measurement | Adds litres, millilitres, gallons, comparison, and conversion. |
+| UC12 | Subtraction and division | Adds subtraction, target-unit results, division, and validation. |
+| UC13 | Centralized arithmetic | Centralizes arithmetic operations and operand validation. |
+| UC14 | Temperature measurement | Adds Celsius, Fahrenheit, Kelvin and temperature conversion/comparison. |
+| UC15 | N-tier architecture | Separates controller, service, repository, mapper, model, and DTO layers. |
+| UC16 | JDBC persistence | Persists operation history using a JDBC repository implementation. |
+| UC17 | Spring Framework integration | Adds Spring Boot REST APIs, JPA persistence, validation, Swagger, and Actuator. |
+
+## REST API
+
+The UC17 REST API is available under `/api/measurements` and accepts JSON or XML:
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `POST` | `/api/measurements/compare` | Compare two measurements |
+| `POST` | `/api/measurements/convert` | Convert a measurement to another unit |
+| `POST` | `/api/measurements/add` | Add compatible measurements |
+| `POST` | `/api/measurements/subtract` | Subtract compatible measurements |
+| `POST` | `/api/measurements/divide` | Divide compatible measurements |
+| `GET` | `/api/measurements/history` | Retrieve persisted operation history |
+
+Example conversion request:
+
+```json
+{
+  "measurement": {
+    "value": 1.0,
+    "unitName": "FEET"
+  },
+  "targetUnitName": "INCHES"
+}
 ```
 
-Switch to the development branch to access the application source code:
+Example response:
 
-```bash
-git checkout develop
+```json
+{
+  "value": 12.0,
+  "unitName": "INCHES"
+}
 ```
 
-Run all tests:
+## Requirements
 
-```bash
+- Java 25 (LTS)
+- Maven 3.9 or newer
+- MySQL 8 or newer for persistent local execution
+- Git and GitHub
+- JUnit 5
+
+The test suite uses H2 in-memory databases and does not require MySQL.
+
+## Build and Test
+
+```powershell
 mvn clean test
 ```
 
-Run the application:
+This compiles the application and runs the complete JUnit test suite.
 
-```bash
-mvn org.codehaus.mojo:exec-maven-plugin:3.5.0:java "-Dexec.mainClass=com.quantitymeasurement.QuantityMeasurementApp"
+## Run the Application
+
+Set MySQL credentials in the current PowerShell session:
+
+```powershell
+$env:SPRING_DATASOURCE_URL = "jdbc:mysql://localhost:3306/quantity_measurement"
+$env:SPRING_DATASOURCE_USERNAME = "quantity_app"
+$env:SPRING_DATASOURCE_PASSWORD = "your-local-password"
 ```
 
-## Project Progress
+Create the MySQL schema before starting:
 
-**Completed:** UC1 – UC13
+```sql
+CREATE DATABASE IF NOT EXISTS quantity_measurement;
+```
 
-**Next:** UC14
+Start the Spring Boot application:
 
-## Repository
+```powershell
+mvn spring-boot:run
+```
 
-[GitHub – Quantity Measurement Application](https://github.com/Dheeraj-999/QuantityMeasurementApp)
+| Resource | URL |
+|---|---|
+| Swagger UI | `http://localhost:8080/swagger-ui/index.html` |
+| OpenAPI JSON | `http://localhost:8080/api-docs` |
+| Health endpoint | `http://localhost:8080/actuator/health` |
 
----
+## Development Workflow
 
-*This project is being developed incrementally to practice Java programming, object-oriented design, unit testing, refactoring, and Git Flow.*
+The project uses separate feature branches for each use case:
+
+- `main` contains the project overview and release documentation.
+- `develop` contains the integrated application code.
+- `feature/UCX-*` branches contain individual use-case implementations.
+
+Repository:
+
+<https://github.com/Dheeraj-999/QuantityMeasurementApp>
